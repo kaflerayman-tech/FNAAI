@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FNAF JS Edition</title>
+    <style>
+        body { margin: 0; background: #000; overflow: hidden; font-family: 'Courier New', Courier, monospace; color: white; }
+        
+        /* Start Screen */
+        #start-screen {
+            position: fixed; inset: 0; background: black;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 100;
+        }
+        #start-screen h1 { font-size: 3rem; text-shadow: 2px 2px red; }
+        button { padding: 15px 30px; font-size: 1.5rem; cursor: pointer; background: #222; color: white; border: 2px solid white; }
+
+        /* Game Viewport */
+        #game-container { display: none; width: 100vw; height: 100vh; position: relative; overflow: hidden; }
+
+        /* The Panning Office */
+        #office {
+            position: absolute; width: 150vw; height: 100vh; left: -25vw;
+            background: linear-gradient(to right, #111, #333, #111);
+            transition: transform 0.1s ease-out; display: flex; align-items: center; justify-content: space-around;
+        }
+
+        /* Doors */
+        .door-frame { width: 150px; height: 80%; border: 10px solid #222; background: #050505; position: relative; }
+        .door-panel { 
+            position: absolute; top: 0; left: 0; width: 100%; height: 0%; 
+            background: #444; transition: height 0.3s ease-in; z-index: 5;
+        }
+        .door-panel.closed { height: 100%; }
+
+        /* Controls */
+        .door-btn { 
+            position: absolute; bottom: 20%; background: red; width: 40px; height: 40px; 
+            border-radius: 50%; cursor: pointer; border: 3px solid #600;
+        }
+        
+        /* UI Stats */
+        #ui { position: fixed; bottom: 20px; left: 20px; font-size: 1.5rem; z-index: 20; pointer-events: none; }
+    </style>
+</head>
+<body>
+
+    <!-- START SCREEN -->
+    <div id="start-screen">
+        <h1>FIVE NIGHTS AT JS</h1>
+        <button onclick="startGame()">NEW GAME</button>
+    </div>
+
+    <!-- GAMEPLAY AREA -->
+    <div id="game-container">
+        <div id="ui">POWER: <span id="power">100</span>%</div>
+        
+        <div id="office">
+            <!-- Left Door Area -->
+            <div style="position: relative;">
+                <div id="door-left" class="door-panel"></div>
+                <div class="door-frame"></div>
+                <div class="door-btn" style="left: -60px;" onclick="toggleDoor('left')"></div>
+            </div>
+
+            <!-- Center (Monitor Area) -->
+            <div style="text-align: center;">
+                <div style="width: 300px; height: 200px; background: #111; border: 5px solid #555;">
+                    <p>OFFICE MONITOR</p>
+                </div>
+            </div>
+
+            <!-- Right Door Area -->
+            <div style="position: relative;">
+                <div id="door-right" class="door-panel"></div>
+                <div class="door-frame"></div>
+                <div class="door-btn" style="right: -60px;" onclick="toggleDoor('right')"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let power = 100;
+        let leftOpen = true;
+        let rightOpen = true;
+        const office = document.getElementById('office');
+
+        function startGame() {
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('game-container').style.display = 'block';
+            drainPower();
+        }
+
+        // Camera Panning Logic
+        window.addEventListener('mousemove', (e) => {
+            const mouseX = e.clientX;
+            const screenWidth = window.innerWidth;
+            // Calculate percentage of mouse across screen
+            const percent = mouseX / screenWidth;
+            // Shift the office from -25vw to 0vw based on mouse position
+            const move = (percent * 50) - 25;
+            office.style.transform = `translateX(${-move}vw)`;
+        });
+
+        function toggleDoor(side) {
+            const door = document.getElementById(`door-${side}`);
+            if (side === 'left') {
+                leftOpen = !leftOpen;
+                door.classList.toggle('closed', !leftOpen);
+            } else {
+                rightOpen = !rightOpen;
+                door.classList.toggle('closed', !rightOpen);
+            }
+        }
+
+        function drainPower() {
+            setInterval(() => {
+                let usage = 0.1;
+                if (!leftOpen) usage += 0.5;
+                if (!rightOpen) usage += 0.5;
+                
+                power -= usage;
+                document.getElementById('power').innerText = Math.max(0, Math.floor(power));
+
+                if (power <= 0) {
+                    alert("POWER OUTAGE - GAME OVER");
+                    location.reload();
+                }
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
